@@ -114,6 +114,26 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     return out[ordered]
 
 
+SEGMENT_CATEGORIES = [
+    "Frequent Regulars",
+    "High-Value Loyalists",
+    "New Occasional",
+]
+
+
+def prepare_model_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Convert engineered order DataFrame (with segment) into numeric model columns."""
+    out = df.copy()
+    for label in DISTANCE_LABELS:
+        out[f"distance_band_{label}"] = (out["distance_band"] == label).astype(int)
+    for seg in SEGMENT_CATEGORIES:
+        out[f"segment_{seg}"] = (out["segment"] == seg).astype(int)
+
+    drop_cols = ["order_id", "customer_id", "distance_band", "segment", "refund_requested"]
+    feature_cols = [c for c in out.columns if c not in drop_cols]
+    return out[feature_cols].astype(float)
+
+
 def main() -> None:
     """Build features from cleaned orders and save to data/processed/orders_features.csv."""
     clean_df = pd.read_csv(CLEAN_ORDERS_PATH)
