@@ -74,6 +74,8 @@ class OrderRiskRequest(BaseModel):
 
 
 class OrderRiskResponse(BaseModel):
+    """Refund-risk scoring response with probability, threshold, and boolean flag."""
+
     order_id: str
     risk_probability: float
     risk_threshold: float
@@ -81,6 +83,8 @@ class OrderRiskResponse(BaseModel):
 
 
 class TriageRequest(BaseModel):
+    """Incoming care ticket payload for queue classification."""
+
     ticket_text: str = Field(..., min_length=1)
 
     @field_validator("ticket_text")
@@ -92,11 +96,15 @@ class TriageRequest(BaseModel):
 
 
 class TriageResponse(BaseModel):
+    """Predicted ticket routing category and softmax confidence score."""
+
     category: str
     confidence: float
 
 
 class AskRequest(BaseModel):
+    """Stateful care agent message payload keyed by session_id."""
+
     message: str = Field(..., min_length=1)
     session_id: str = Field(..., min_length=1)
 
@@ -109,6 +117,8 @@ class AskRequest(BaseModel):
 
 
 class AskResponse(BaseModel):
+    """Care agent response with session ID, grounded answer, and execution trace."""
+
     session_id: str
     answer: str
     trace: list[dict[str, Any]]
