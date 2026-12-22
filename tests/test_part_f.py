@@ -50,6 +50,20 @@ def test_health_and_post_endpoints():
         a_bad = client.post("/ask", json={"session_id": "", "message": "hi"})
         assert a_bad.status_code == 422
 
+        # Stateful multi-turn /ask session memory check
+        m1 = client.post(
+            "/ask",
+            json={"session_id": "stateful-s2", "message": "My order ORD000266 was very late."},
+        )
+        assert m1.status_code == 200
+        m2 = client.post(
+            "/ask",
+            json={"session_id": "stateful-s2", "message": "Will I get any compensation for it?"},
+        )
+        assert m2.status_code == 200
+        assert "ORD000266" in m2.json()["answer"]
+        assert "100" in m2.json()["answer"]
+
 
 def test_predict_one_and_batch_agreement_20_orders(tmp_path):
     clean_df = pd.read_csv("data/processed/orders_clean.csv").drop(columns=["refund_requested"])

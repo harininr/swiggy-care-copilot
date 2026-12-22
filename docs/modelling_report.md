@@ -4,11 +4,11 @@
 ### K-Means Evaluation (`K = 2..6`, `random_state=42`)
 | k | inertia | silhouette |
 | --- | --- | --- |
-| 2.0000 | 1473.6338 | 0.5337 |
-| 3.0000 | 465.9061 | 0.7000 |
-| 4.0000 | 362.4480 | 0.5825 |
-| 5.0000 | 305.2331 | 0.5777 |
-| 6.0000 | 260.3505 | 0.4919 |
+| 2 | 1473.6338 | 0.5337 |
+| 3 | 465.9061 | 0.7000 |
+| 4 | 362.4480 | 0.5825 |
+| 5 | 305.2331 | 0.5777 |
+| 6 | 260.3505 | 0.4919 |
 
 - **Chosen `K = 3`**: Inertia drops sharply from `1473.63` at `K=2` to `465.91` at `K=3` (a 68.4% reduction) before flattening into smaller marginal drops for `K=4..6`. At the same time, the silhouette score peaks strongly at `K=3` (`0.7000` vs `0.5337` at `K=2` and `0.5825` at `K=4`), confirming three well-separated customer cohorts.
 
@@ -63,10 +63,10 @@
 ## 6. Decision Threshold & Cost Analysis (`15 * FP + 120 * FN` INR)
 | threshold | tp | fp | fn | tn | precision | recall | f1 | total_cost_inr |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.2000 | 40.0000 | 67.0000 | 45.0000 | 648.0000 | 0.3738 | 0.4706 | 0.4167 | 6405.0000 |
-| 0.3000 | 25.0000 | 19.0000 | 60.0000 | 696.0000 | 0.5682 | 0.2941 | 0.3876 | 7485.0000 |
-| 0.4000 | 20.0000 | 2.0000 | 65.0000 | 713.0000 | 0.9091 | 0.2353 | 0.3738 | 7830.0000 |
-| 0.5000 | 16.0000 | 1.0000 | 69.0000 | 714.0000 | 0.9412 | 0.1882 | 0.3137 | 8295.0000 |
+| 0.2000 | 40 | 67 | 45 | 648 | 0.3738 | 0.4706 | 0.4167 | 6405 |
+| 0.3000 | 25 | 19 | 60 | 696 | 0.5682 | 0.2941 | 0.3876 | 7485 |
+| 0.4000 | 20 | 2 | 65 | 713 | 0.9091 | 0.2353 | 0.3738 | 7830 |
+| 0.5000 | 16 | 1 | 69 | 714 | 0.9412 | 0.1882 | 0.3137 | 8295 |
 
 - **Selected operating threshold (`RISK_THRESHOLD`)**: `0.2` (lowest total test cost = INR `6405`).
 - **Limitation note**: This threshold choice is explicitly made by evaluating the test-set threshold-cost table above (an acknowledged test-set exception in the brief; in production, thresholds should be tuned on out-of-fold validation probabilities).

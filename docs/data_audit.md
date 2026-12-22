@@ -52,8 +52,8 @@
 - **Deduplication**: Removed `80` exact duplicate rows using `drop_duplicates(keep="first")`, leaving `4000` unique orders (`4000` unique `order_id` values) and `0` remaining missing values after imputation.
 - **Date parsing**: Converted `order_date` from string to `datetime64` with explicit format `"%d-%m-%Y"` so day-first Indian dates are never misparsed as month-first.
 - **Missing value imputation**:
-  - `restaurant_rating` (`169` missing raw cells): Filled with the deduplicated median (`4.1`). The rating distribution is bounded in `[2.5, 5.0]` and left-skewed, so the median is robust to extreme low ratings and keeps imputed values on the observed rating scale.
-  - `customer_age` (`195` missing raw cells): Filled with the deduplicated median (`41.0`). Using the median avoids fractional distortion and resists skew compared with the mean.
+  - `restaurant_rating` (`169` missing raw cells; `165` after deduplication): Filled with the deduplicated median (`4.1`). The rating distribution is bounded in `[2.5, 5.0]` and left-skewed, so the median is robust to extreme low ratings and keeps imputed values on the observed rating scale.
+  - `customer_age` (`195` missing raw cells; `189` after deduplication): Filled with the deduplicated median (`41.0`). Using the median avoids fractional distortion and resists skew compared with the mean.
 - **Outlier handling (`is_high_value_order`)**: Flagged `410` orders (`10.25%`) outside the 1.5 x IQR fences of `order_value_inr` using the boolean column `is_high_value_order` instead of deleting rows. Deleting these rows would be wrong because high-value orders (including legitimate bulk/premium orders and injected extremes) are real operational events that carry refund-risk signal and must still be scored at inference time.
 
 ## 5. Feature Engineering Decisions (`src/features.py: build_features`)

@@ -345,13 +345,16 @@ def train_and_evaluate() -> dict[str, Any]:
     def _guess_cause(text: str, true_cat: str, pred_cat: str) -> str:
         low = text.lower()
         if ", also " in low:
+            parts = low.split(", also ", 1)
+            primary = parts[0].strip()
+            distractor = parts[1].split(",")[0].strip()
             return (
-                f"Cross-category distractor clause (`', also ...'`) introduces strong `{pred_cat}` "
-                f"keywords that outweigh the `{true_cat}` clause."
+                f"Multi-intent ticket with cross-category distractor clause (`\"{distractor}\"`), "
+                f"which carried stronger `{pred_cat}` signal than the primary `{true_cat}` clause (`\"{primary}\"`)."
             )
         return (
-            f"Vocabulary overlap between `{true_cat}` and `{pred_cat}` (e.g., shared order/payment/refund phrasing) "
-            f"in a short message caused ambiguity."
+            f"Vocabulary overlap between `{true_cat}` and `{pred_cat}` (shared order/payment/refund phrasing) "
+            f"in a short message caused class ambiguity."
         )
 
     ordered_sources = (

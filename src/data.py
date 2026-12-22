@@ -132,6 +132,24 @@ def compute_eda_stats(raw_df: pd.DataFrame) -> dict[str, Any]:
     }
 
 
+_INT_DISPLAY_COLS = {
+    "k",
+    "epoch",
+    "tp",
+    "fp",
+    "fn",
+    "tn",
+    "total_cost_inr",
+    "candidates_evaluated",
+    "q_num",
+    "keyword_overlap_words",
+    "buffer_tokens",
+    "older_turns_dropped",
+    "turn",
+    "scenario",
+}
+
+
 def _df_to_markdown_table(df: pd.DataFrame, float_fmt: str = ".4f") -> str:
     """Format a DataFrame as a GitHub-flavored Markdown table."""
     cols = list(df.columns)
@@ -142,8 +160,13 @@ def _df_to_markdown_table(df: pd.DataFrame, float_fmt: str = ".4f") -> str:
         cells = []
         for col in cols:
             val = row[col]
-            if isinstance(val, (float, np.floating)):
-                cells.append(f"{val:{float_fmt}}")
+            if isinstance(val, (int, np.integer)):
+                cells.append(str(int(val)))
+            elif isinstance(val, (float, np.floating)):
+                if col in _INT_DISPLAY_COLS and float(val).is_integer():
+                    cells.append(str(int(val)))
+                else:
+                    cells.append(f"{val:{float_fmt}}")
             else:
                 cells.append(str(val))
         lines.append("| " + " | ".join(cells) + " |")
@@ -172,8 +195,11 @@ def write_part_a_reports(
     clean_missing = int(clean_df.isna().sum().sum())
     clean_unique_ids = int(clean_df["order_id"].nunique())
     flagged_outliers = int(clean_df["is_high_value_order"].sum())
-    rating_med = float(raw_df.drop_duplicates()["restaurant_rating"].median())
-    age_med = float(raw_df.drop_duplicates()["customer_age"].median())
+    dedup_raw = raw_df.drop_duplicates(keep="first")
+    rating_missing_dedup = int(dedup_raw["restaurant_rating"].isna().sum())
+    age_missing_dedup = int(dedup_raw["customer_age"].isna().sum())
+    rating_med = float(dedup_raw["restaurant_rating"].median())
+    age_med = float(dedup_raw["customer_age"].median())
 
     audit_md = f"""# Data Audit Report (Part A)
 
@@ -194,8 +220,8 @@ def write_part_a_reports(
 - **Deduplication**: Removed `{audit['duplicate_rows']}` exact duplicate rows using `drop_duplicates(keep="first")`, leaving `{len(clean_df)}` unique orders (`{clean_unique_ids}` unique `order_id` values) and `{clean_missing}` remaining missing values after imputation.
 - **Date parsing**: Converted `order_date` from string to `datetime64` with explicit format `"%d-%m-%Y"` so day-first Indian dates are never misparsed as month-first.
 - **Missing value imputation**:
-  - `restaurant_rating` (`{audit['missing_counts']['restaurant_rating']}` missing raw cells): Filled with the deduplicated median (`{rating_med:.1f}`). The rating distribution is bounded in `[2.5, 5.0]` and left-skewed, so the median is robust to extreme low ratings and keeps imputed values on the observed rating scale.
-  - `customer_age` (`{audit['missing_counts']['customer_age']}` missing raw cells): Filled with the deduplicated median (`{age_med:.1f}`). Using the median avoids fractional distortion and resists skew compared with the mean.
+  - `restaurant_rating` (`{audit['missing_counts']['restaurant_rating']}` missing raw cells; `{rating_missing_dedup}` after deduplication): Filled with the deduplicated median (`{rating_med:.1f}`). The rating distribution is bounded in `[2.5, 5.0]` and left-skewed, so the median is robust to extreme low ratings and keeps imputed values on the observed rating scale.
+  - `customer_age` (`{audit['missing_counts']['customer_age']}` missing raw cells; `{age_missing_dedup}` after deduplication): Filled with the deduplicated median (`{age_med:.1f}`). Using the median avoids fractional distortion and resists skew compared with the mean.
 - **Outlier handling (`is_high_value_order`)**: Flagged `{flagged_outliers}` orders (`{flagged_outliers / len(clean_df) * 100:.2f}%`) outside the 1.5 x IQR fences of `order_value_inr` using the boolean column `is_high_value_order` instead of deleting rows. Deleting these rows would be wrong because high-value orders (including legitimate bulk/premium orders and injected extremes) are real operational events that carry refund-risk signal and must still be scored at inference time.
 
 ## 5. Feature Engineering Decisions (`src/features.py: build_features`)

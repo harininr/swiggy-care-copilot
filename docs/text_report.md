@@ -76,18 +76,18 @@
 ### Training Loss Every 10 Epochs
 | epoch | train_loss |
 | --- | --- |
-| 10.0000 | 0.1585 |
-| 20.0000 | 0.0733 |
-| 30.0000 | 0.0436 |
-| 40.0000 | 0.0284 |
-| 50.0000 | 0.0197 |
-| 60.0000 | 0.0172 |
-| 70.0000 | 0.0140 |
-| 80.0000 | 0.0110 |
-| 90.0000 | 0.0118 |
-| 100.0000 | 0.0105 |
-| 110.0000 | 0.0113 |
-| 120.0000 | 0.0107 |
+| 10 | 0.1585 |
+| 20 | 0.0733 |
+| 30 | 0.0436 |
+| 40 | 0.0284 |
+| 50 | 0.0197 |
+| 60 | 0.0172 |
+| 70 | 0.0140 |
+| 80 | 0.0110 |
+| 90 | 0.0118 |
+| 100 | 0.0105 |
+| 110 | 0.0113 |
+| 120 | 0.0107 |
 
 ### Per-Class Metrics (Test Set, n = 180)
 | category | precision | recall | f1 | support |
@@ -126,9 +126,9 @@
 ## 7. Error Analysis (Misclassified Test Tickets)
 | ticket_id | classifier | ticket_text | true_category | predicted_category | likely_cause |
 | --- | --- | --- | --- | --- | --- |
-| T0514 | MiniLM + MLP | cancelled my order last week and the money has not returned, also the app crashes every time I open the cart, thanks order #ORD000755 @support #worstservice | refund_status | app_or_account | Cross-category distractor clause (`', also ...'`) introduces strong `app_or_account` keywords that outweigh the `refund_status` clause. |
-| T0646 | MiniLM + MLP | The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!! | food_quality | refund_status | Cross-category distractor clause (`', also ...'`) introduces strong `refund_status` keywords that outweigh the `food_quality` clause. |
-| T0091 | MiniLM + MLP | the delivery partner is taking forever and the tracker is stuck, also the promo code field does not load and the screen goes blank | late_delivery | app_or_account | Cross-category distractor clause (`', also ...'`) introduces strong `app_or_account` keywords that outweigh the `late_delivery` clause. |
-| T0756 | MiniLM + MLP | unable to update my delivery address in the application, also the wallet payment did not go through yet money is gone order #ORD001761 | app_or_account | payment_failure | Cross-category distractor clause (`', also ...'`) introduces strong `payment_failure` keywords that outweigh the `app_or_account` clause. |
-| T0596 | TF-IDF + LogisticRegression | Cancelled my order last week and the money has not returned, also they packed the wrong item and forgot the extra side, this is urgent!!! | refund_status | wrong_or_missing_item | Cross-category distractor clause (`', also ...'`) introduces strong `wrong_or_missing_item` keywords that outweigh the `refund_status` clause. |
-| T0547 | TF-IDF + LogisticRegression | refund shows processed but I have not received it in my bank, also transaction declined error but balance reduced, thanks | refund_status | payment_failure | Cross-category distractor clause (`', also ...'`) introduces strong `payment_failure` keywords that outweigh the `refund_status` clause. |
+| T0514 | MiniLM + MLP | cancelled my order last week and the money has not returned, also the app crashes every time I open the cart, thanks order #ORD000755 @support #worstservice | refund_status | app_or_account | Multi-intent ticket with cross-category distractor clause (`"the app crashes every time i open the cart"`), which carried stronger `app_or_account` signal than the primary `refund_status` clause (`"cancelled my order last week and the money has not returned"`). |
+| T0646 | MiniLM + MLP | The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!! | food_quality | refund_status | Multi-intent ticket with cross-category distractor clause (`"i was promised a refund but nothing has come back to my account"`), which carried stronger `refund_status` signal than the primary `food_quality` clause (`"the food was cold and tasted stale when it arrived"`). |
+| T0091 | MiniLM + MLP | the delivery partner is taking forever and the tracker is stuck, also the promo code field does not load and the screen goes blank | late_delivery | app_or_account | Multi-intent ticket with cross-category distractor clause (`"the promo code field does not load and the screen goes blank"`), which carried stronger `app_or_account` signal than the primary `late_delivery` clause (`"the delivery partner is taking forever and the tracker is stuck"`). |
+| T0756 | MiniLM + MLP | unable to update my delivery address in the application, also the wallet payment did not go through yet money is gone order #ORD001761 | app_or_account | payment_failure | Multi-intent ticket with cross-category distractor clause (`"the wallet payment did not go through yet money is gone order #ord001761"`), which carried stronger `payment_failure` signal than the primary `app_or_account` clause (`"unable to update my delivery address in the application"`). |
+| T0596 | TF-IDF + LogisticRegression | Cancelled my order last week and the money has not returned, also they packed the wrong item and forgot the extra side, this is urgent!!! | refund_status | wrong_or_missing_item | Multi-intent ticket with cross-category distractor clause (`"they packed the wrong item and forgot the extra side"`), which carried stronger `wrong_or_missing_item` signal than the primary `refund_status` clause (`"cancelled my order last week and the money has not returned"`). |
+| T0547 | TF-IDF + LogisticRegression | refund shows processed but I have not received it in my bank, also transaction declined error but balance reduced, thanks | refund_status | payment_failure | Multi-intent ticket with cross-category distractor clause (`"transaction declined error but balance reduced"`), which carried stronger `payment_failure` signal than the primary `refund_status` clause (`"refund shows processed but i have not received it in my bank"`). |
