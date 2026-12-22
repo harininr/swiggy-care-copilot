@@ -358,5 +358,7 @@
 | Batch (`predict_batch`) | 1 CSV call over 4,000 orders | 12.51 | 0.0031 |
 
 ### When to Use Each Mode
-`predict_batch` is dramatically faster per order (`0.0031 ms` vs `2.8110 ms`) because DataFrame feature engineering, segment lookup, scaling, and XGBoost scoring vectorize across all 4,000 rows in one pass; it should be used for scheduled nightly/hourly proactive outreach queues over active or recently delayed orders.
-`predict_one` should be used for real-time interactive care workflows—such as inside `/ask` when a customer messages about a specific order, or on the `/predict-risk` endpoint during live order monitoring—where an immediate single-order decision is needed in ~2.8 ms without waiting for a batch job.
+`predict_batch` (`0.0031 ms` per order over 4,000 orders) vectorizes feature engineering, segment lookup, scaling, and XGBoost inference in one DataFrame pass.
+It should be used for scheduled nightly or hourly proactive care runs—such as flagging all active or recently delayed orders for human review under policy `P12`.
+`predict_one` (`2.8110 ms` per call) scores a single order record immediately without scanning a CSV or waiting for a batch schedule.
+It should be used for real-time interactive workflows—such as `/predict-risk` live checks and inside `/ask` when a customer asks about a specific delayed order.

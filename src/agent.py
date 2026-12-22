@@ -482,10 +482,12 @@ def write_agent_report() -> dict[str, Any]:
 {_df_to_markdown_table(scen_df)}
 
 ## 5. Single Agent vs. Multi-Agent Architecture
-We built a single Perceive–Reason–Act–Observe agent because every request here shares one user turn, one memory object, and four fast local Python tools that execute sequentially in milliseconds.
-A single explicit rule table keeps validation, order lookup, risk scoring, policy search, and memory recall deterministic and easy to audit without inter-agent serialization overhead.
-We would split this system into multiple specialized agents only if tool latencies, domain complexity, or team ownership grew substantially (for example, live database APIs, external refund-execution webhooks, or multi-lingual escalations).
-If split, we would define three agents: a **Triage & Guardrail Agent** (owns input validation, order-ID verification, and intent/ticket classification), an **Order & Risk Investigator Agent** (owns `get_order_details`, `check_delay_compensation`, and `predict_refund_risk`), and a **Policy & Response Agent** (owns `search_policy`, `Memory`, and grounded answer synthesis).
+We built a single Perceive–Reason–Act–Observe agent because every request shares one user turn, one `Memory` instance, and four fast local Python tools that execute sequentially in milliseconds.
+A single explicit rule table keeps validation, order lookup, risk scoring, policy search, and memory recall deterministic and straightforward to audit.
+Running one agent also avoids inter-agent serialization overhead, duplicate prompt formatting, and state-synchronization bugs across short 12-turn sessions.
+We would split this system into multiple specialized agents only if tool latencies, domain complexity, or team ownership grew substantially (for example, live database APIs, external refund webhooks, or multi-lingual escalations).
+If split, we would define three agents: a **Triage & Guardrail Agent** (owns input validation, order-ID verification, and ticket classification),
+an **Order & Risk Investigator Agent** (owns `get_order_details`, `check_delay_compensation`, and `predict_refund_risk`), and a **Policy & Response Agent** (owns `search_policy`, `Memory`, and grounded answer synthesis).
 The Triage Agent would hand off `{{category, valid_order_id, raw_text}}` to the Investigator Agent, which would pass `{{order_details, compensation_inr, risk_probability}}` to the Response Agent for final customer-facing formatting.
 """
     AGENT_REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)

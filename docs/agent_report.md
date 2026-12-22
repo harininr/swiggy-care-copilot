@@ -52,8 +52,10 @@
 | 8 | How long does a card refund take? | search_policy | N/A | no order ID, search_policy used, policy P02 cited | Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] | Yes |
 
 ## 5. Single Agent vs. Multi-Agent Architecture
-We built a single Perceive–Reason–Act–Observe agent because every request here shares one user turn, one memory object, and four fast local Python tools that execute sequentially in milliseconds.
-A single explicit rule table keeps validation, order lookup, risk scoring, policy search, and memory recall deterministic and easy to audit without inter-agent serialization overhead.
-We would split this system into multiple specialized agents only if tool latencies, domain complexity, or team ownership grew substantially (for example, live database APIs, external refund-execution webhooks, or multi-lingual escalations).
-If split, we would define three agents: a **Triage & Guardrail Agent** (owns input validation, order-ID verification, and intent/ticket classification), an **Order & Risk Investigator Agent** (owns `get_order_details`, `check_delay_compensation`, and `predict_refund_risk`), and a **Policy & Response Agent** (owns `search_policy`, `Memory`, and grounded answer synthesis).
+We built a single Perceive–Reason–Act–Observe agent because every request shares one user turn, one `Memory` instance, and four fast local Python tools that execute sequentially in milliseconds.
+A single explicit rule table keeps validation, order lookup, risk scoring, policy search, and memory recall deterministic and straightforward to audit.
+Running one agent also avoids inter-agent serialization overhead, duplicate prompt formatting, and state-synchronization bugs across short 12-turn sessions.
+We would split this system into multiple specialized agents only if tool latencies, domain complexity, or team ownership grew substantially (for example, live database APIs, external refund webhooks, or multi-lingual escalations).
+If split, we would define three agents: a **Triage & Guardrail Agent** (owns input validation, order-ID verification, and ticket classification),
+an **Order & Risk Investigator Agent** (owns `get_order_details`, `check_delay_compensation`, and `predict_refund_risk`), and a **Policy & Response Agent** (owns `search_policy`, `Memory`, and grounded answer synthesis).
 The Triage Agent would hand off `{category, valid_order_id, raw_text}` to the Investigator Agent, which would pass `{order_details, compensation_inr, risk_probability}` to the Response Agent for final customer-facing formatting.
