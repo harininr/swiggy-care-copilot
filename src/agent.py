@@ -23,7 +23,7 @@ AGENT_REPORT_PATH = Path("docs/agent_report.md")
 _ORDER_TOKEN_RE = re.compile(r"\bORD(?=[0-9A-Za-z_-]*\d)[0-9A-Za-z_-]+\b", flags=re.IGNORECASE)
 _GREETING_RE = re.compile(r"^\s*(hi|hello|hey)\b", flags=re.IGNORECASE)
 _KEY_FACT_QUERY_RE = re.compile(
-    r"\b(remind me|what is my name|my name|which order|who am i|what city)\b",
+    r"\b(remind me|what is my name|my name|which order|who am i|what city|my city|where am i from)\b",
     flags=re.IGNORECASE,
 )
 _VECTOR_RECALL_QUERY_RE = re.compile(

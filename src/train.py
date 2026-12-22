@@ -7,6 +7,7 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
@@ -61,10 +62,6 @@ def _cv_roc_auc(estimator: Pipeline, x: pd.DataFrame, y: pd.Series, cv: Stratifi
     """Compute 5-fold stratified cross-validated ROC AUC mean and std."""
     scores = []
     for tr_idx, va_idx in cv.split(x, y):
-        est = joblib.loads(joblib.dumps(estimator)) if False else None
-        # Clone via sklearn.base.clone to ensure fresh fit per fold
-        from sklearn.base import clone
-
         est = clone(estimator)
         est.fit(x.iloc[tr_idx], y.iloc[tr_idx])
         probs = est.predict_proba(x.iloc[va_idx])[:, 1]

@@ -11,15 +11,26 @@ MIN_SCORE = 0.25
 REFUSAL_TEXT = "No policy found for this question."
 
 
-def _format_chunks(chunks: Sequence[dict[str, Any]] | None) -> str:
-    """Format context chunks with [TAG] prefixes, or mark context as insufficient."""
+def _format_chunks(chunks: Sequence[Any] | None) -> str:
+    """Format context chunks (dicts, tuples, or tagged strings) with [TAG] prefixes."""
     if not chunks:
         return "INSUFFICIENT_CONTEXT: No relevant policy or memory chunk met the threshold."
     blocks = []
     for ch in chunks:
-        tag = str(ch.get("chunk_id") or ch.get("tag") or "P00").strip("[]")
-        text = str(ch.get("text", "")).strip()
-        blocks.append(f"[{tag}] {text}")
+        if isinstance(ch, dict):
+            tag = str(ch.get("chunk_id") or ch.get("tag") or "P00").strip("[]")
+            text = str(ch.get("text", "")).strip()
+            blocks.append(f"[{tag}] {text}")
+        elif isinstance(ch, (tuple, list)) and len(ch) >= 2:
+            tag = str(ch[0]).strip("[]")
+            text = str(ch[1]).strip()
+            blocks.append(f"[{tag}] {text}")
+        else:
+            raw = str(ch).strip()
+            if re.match(r"^\[[A-Za-z0-9_-]+\]", raw):
+                blocks.append(raw)
+            else:
+                blocks.append(f"[P00] {raw}")
     return "\n\n".join(blocks)
 
 
@@ -61,7 +72,11 @@ def build_prompt(
 
 def mock_llm(prompt: str) -> str:
     """Deterministically generate a grounded answer from the first Context chunk, or refuse."""
-    m = re.search(r"Context:\n(.*?)\n\nConstraint:", prompt, flags=re.DOTALL)
+    m = re.search(
+        r"Context:\n(.*?)(?:\n\n(?:Constraint|Format|Example|User Query|Answer):|$)",
+        prompt,
+        flags=re.DOTALL,
+    )
     if not m:
         return REFUSAL_TEXT
     context_body = m.group(1).strip()

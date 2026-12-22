@@ -75,3 +75,13 @@ def test_eight_scenarios_and_report():
     s8 = run_agent("How long does a card refund take?", Memory())
     assert s8["tools_called"] == ["search_policy"]
     assert "[P02]" in s8["answer"]
+
+
+def test_memory_city_not_overwritten_by_from_phrase():
+    mem = Memory()
+    run_agent("Hi, I am Aarav from Pune.", mem)
+    run_agent("Money was debited from a bank account for my order.", mem)
+    assert mem.get_fact("city") == "Pune"
+    res = run_agent("Where am I from?", mem)
+    assert "Pune" in res["answer"]
+    assert res["answer"].endswith("[MEMORY]")

@@ -10,9 +10,15 @@ MAX_CONTEXT_TOKENS = 150
 
 _NAME_RE = re.compile(r"\b(?:i am|my name is)\s+([a-zA-Z]+)\b", flags=re.IGNORECASE)
 _CITY_RE = re.compile(
-    r"\bfrom\s+([A-Za-z][A-Za-z\s-]{1,25}?)(?=[.,!?]|$|\s+(?:and|my|with|on|about|who|where)\b)",
+    r"\bfrom\s+([A-Za-z][A-Za-z-]{1,20}(?:\s+[A-Za-z][A-Za-z-]{1,15})?)"
+    r"(?=[.,!?]|$|\s+(?:and|my|with|on|about|who|where|since|for)\b)",
     flags=re.IGNORECASE,
 )
+_NON_CITY_WORDS = {
+    "a", "an", "the", "my", "your", "his", "her", "our", "their", "this", "that",
+    "bank", "account", "card", "upi", "wallet", "order", "cancelled", "swiggy",
+    "yesterday", "today", "home", "work", "office",
+}
 _ORDER_ID_RE = re.compile(r"\b(ORD\d{6})\b")
 
 
@@ -36,12 +42,14 @@ class Memory:
         name_m = _NAME_RE.search(user_text)
         if name_m:
             raw_name = name_m.group(1)
-            self.key_facts["name"] = raw_name[0].upper() + raw_name[1:]
+            if raw_name.lower() not in _NON_CITY_WORDS:
+                self.key_facts["name"] = raw_name[0].upper() + raw_name[1:]
 
         city_m = _CITY_RE.search(user_text)
         if city_m:
-            raw_city = " ".join(city_m.group(1).split())
-            self.key_facts["city"] = raw_city.title()
+            tokens = city_m.group(1).split()
+            if tokens and tokens[0].lower() not in _NON_CITY_WORDS:
+                self.key_facts["city"] = " ".join(tokens).title()
 
         order_m = _ORDER_ID_RE.search(user_text)
         if order_m:

@@ -57,6 +57,12 @@ def test_prompt_and_mock_llm():
     assert out1.endswith("[P05]")
     assert len(out1.split()) <= 80
 
+    # Also support tuple and string chunk formats in build_prompt
+    p_tuple = build_prompt("UPI?", [("P05", "Reversal within 48 hours.", 0.9)], "")
+    assert mock_llm(p_tuple) == "Reversal within 48 hours. [P05]"
+    p_str = build_prompt("UPI?", ["[P05] Reversal within 48 hours."], "")
+    assert mock_llm(p_str) == "Reversal within 48 hours. [P05]"
+
 
 def test_out_of_scope_refusals():
     oos = [
